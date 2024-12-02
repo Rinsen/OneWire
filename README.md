@@ -47,11 +47,20 @@ A powerful library for a simple and easy to use API when communicating with One 
                 // Insert code to log result in some way
             }
 
+            foreach (Rinsen.IoT.OneWire.MAX31850 device in ds2482_100.GetDevices<Rinsen.IoT.OneWire.MAX31850>())
+            {
+                MAX31850.TemperatureConversionResult tcr = device.GetTemperature();
+                Console.WriteLine("DS2482-100, MAX31850 :");
+                Console.WriteLine(tcr.TemperatureConversionResultNarrative);
+
+                // Insert code to log result in some way
+            }
+
             await Task.Delay(5000);
         }
     }
 
-And thats all you need to get started with measuring temperatures with a DS18B20 from .NET and C# on Raspberry Pi.
+And thats all you need to get started with measuring temperatures with a DS18B20 or MAX31850 from .NET and C# on Raspberry Pi.
 
 Sample
 ------
@@ -63,6 +72,10 @@ Build and run in a Linux container on the Raspberry Pi (arm64):
     docker run --rm -it --device /dev/i2c-1 onewire
 
 Adjust `--device /dev/i2c-1` to the I2C bus the DS2482 is connected to on your Raspberry Pi.
+
+I2C Bus
+-------
+CreateDS2482_100(int busId, bool ad0, bool ad1) allows the I2C bus to be selected in the case you are either not using the default I2C bus 1, or your project has multiple I2C busses.
 
 I2C Address
 -----------
@@ -77,6 +90,7 @@ Built in One Wire Device Support
 ## Today:
 1. DS18B20
 2. DS18S20
+3. MAX31850
 
 ## Extend with your own device
 
