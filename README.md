@@ -1,33 +1,32 @@
 One Wire in .NET C# for Raspberry Pi
 =========================
-via DS2482-100 or DS2482-800 for Windows IoT Core or Linux on Raspberry Pi
+via DS2482-100 or DS2482-800 on Linux on Raspberry Pi
 
-A new version built on top of System.Device.Gpio enabling this project to target .NET Standard 2.0
+Built on top of System.Device.Gpio targeting .NET 11
 
-This is made possible by the awesome work done by the ".NET Core IoT Libraries" project https://github.com/dotnet/iot/
+This is made possible by the awesome work done by the ".NET IoT Libraries" project https://github.com/dotnet/iot/
 
 Introduction
 ------------
 
 A powerful library for a simple and easy to use API when communicating with One Wire devices via I2C on Raspberry Pi.
 
-    using (var ds2482_800 = await _dS2482DeviceFactory.CreateDS2482_800(false, false, false))
-    using (var ds2482_100 = await _dS2482DeviceFactory.CreateDS2482_100(true, true))
+    using (var ds2482_800 = ds2482DeviceFactory.CreateDS2482_800(false, false, false))
+    using (var ds2482_100 = ds2482DeviceFactory.CreateDS2482_100(true, true))
     {
         while (true)
         {
             foreach (var device in ds2482_800.GetDevices<DS18S20>())
             {
                 var result = device.GetTemperature();
-                var extendedResult = device.GetExtendedTemperature();
-                Debug.WriteLine($"DS2482-800, DS18S20 result {result}");
+                Console.WriteLine($"DS2482-800, DS18S20 result {result}");
                 // Insert code to log result in some way
             }
 
             foreach (var device in ds2482_800.GetDevices<DS18B20>())
             {
                 var result = device.GetTemperature();
-                Debug.WriteLine($"DS2482-800, DS18B20 result {result}");
+                Console.WriteLine($"DS2482-800, DS18B20 result {result}");
 
                 // Insert code to log result in some way
             }
@@ -35,8 +34,7 @@ A powerful library for a simple and easy to use API when communicating with One 
             foreach (var device in ds2482_100.GetDevices<DS18S20>())
             {
                 var result = device.GetTemperature();
-                var extendedResult = device.GetExtendedTemperature();
-                Debug.WriteLine($"DS2482_100, DS18S20 result {result}");
+                Console.WriteLine($"DS2482-100, DS18S20 result {result}");
 
                 // Insert code to log result in some way
             }
@@ -44,7 +42,7 @@ A powerful library for a simple and easy to use API when communicating with One 
             foreach (var device in ds2482_100.GetDevices<DS18B20>())
             {
                 var result = device.GetTemperature();
-                Debug.WriteLine($"DS2482-100, DS18B20 result {result}");
+                Console.WriteLine($"DS2482-100, DS18B20 result {result}");
 
                 // Insert code to log result in some way
             }
@@ -55,9 +53,16 @@ A powerful library for a simple and easy to use API when communicating with One 
 
 And thats all you need to get started with measuring temperatures with a DS18B20 from .NET and C# on Raspberry Pi.
 
-Headed apps
------------
-Headed apps do not currently support disposing the DS2482 devices. The instance MUST be reused between measurements.
+Sample
+------
+The sample in `sample/OneWire` is a standard console application that can run directly on the Raspberry Pi or in a Linux container.
+
+Build and run in a Linux container on the Raspberry Pi (arm64):
+
+    docker buildx build --platform linux/arm64 -f sample/OneWire/Dockerfile -t onewire .
+    docker run --rm -it --device /dev/i2c-1 onewire
+
+Adjust `--device /dev/i2c-1` to the I2C bus the DS2482 is connected to on your Raspberry Pi.
 
 I2C Address
 -----------
