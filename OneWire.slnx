@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/sample/">
+    <Project Path="sample/OneWire/OneWire.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="LICENSE" />
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Rinsen.IoT.OneWire/Rinsen.IoT.OneWire.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="tests/Rinsen.IoT.OneWire.Tests/Rinsen.IoT.OneWire.Tests.csproj" />
+  </Folder>
+</Solution>
