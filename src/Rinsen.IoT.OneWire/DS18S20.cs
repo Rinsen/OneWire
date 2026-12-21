@@ -1,11 +1,18 @@
-﻿namespace Rinsen.IoT.OneWire
+﻿using System.Threading.Tasks;
+
+namespace Rinsen.IoT.OneWire
 {
     public class DS18S20 : DS18B20
     {
         
         public double GetExtendedTemperature()
         {
-            byte[] scratchpad = GetTemperatureScratchpad();
+            return GetExtendedTemperatureAsync().GetAwaiter().GetResult();
+        }
+
+        public async Task<double> GetExtendedTemperatureAsync()
+        {
+            byte[] scratchpad = await GetTemperatureScratchpadAsync().ConfigureAwait(false);
             var temp_read = GetTemp_Read(scratchpad[Scratchpad.TemperatureMSB], scratchpad[Scratchpad.TemperatureLSB]);
 
             return temp_read - 0.25 + (((double)scratchpad[Scratchpad.CountPerC] - scratchpad[Scratchpad.CountRemain]) / scratchpad[Scratchpad.CountPerC]);

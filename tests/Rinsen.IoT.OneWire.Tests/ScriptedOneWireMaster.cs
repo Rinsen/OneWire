@@ -22,6 +22,9 @@ namespace Rinsen.IoT.OneWire.Tests
 
         public override bool Reset()
         {
+            // A reset starts a new transaction, so rewind the scripted read stream. This
+            // makes the master repeatable for multiple (including concurrent) transactions.
+            _readIndex = 0;
             return true;
         }
 

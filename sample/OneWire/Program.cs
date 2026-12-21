@@ -11,28 +11,28 @@ while (true)
 {
     foreach (var device in ds2482_800.GetDevices<DS18S20>())
     {
-        Console.WriteLine($"DS2482-800, DS18S20 result {device.GetTemperature()}");
+        Console.WriteLine($"DS2482-800, DS18S20 result {await device.GetTemperatureAsync()}");
 
         // Insert code to log result in some way
     }
 
     foreach (var device in ds2482_800.GetDevices<DS18B20>())
     {
-        Console.WriteLine($"DS2482-800, DS18B20 result {device.GetTemperature()}");
+        Console.WriteLine($"DS2482-800, DS18B20 result {await device.GetTemperatureAsync()}");
 
         // Insert code to log result in some way
     }
 
     foreach (var device in ds2482_100.GetDevices<DS18S20>())
     {
-        Console.WriteLine($"DS2482-100, DS18S20 result {device.GetTemperature()}");
+        Console.WriteLine($"DS2482-100, DS18S20 result {await device.GetTemperatureAsync()}");
 
         // Insert code to log result in some way
     }
 
     foreach (var device in ds2482_100.GetDevices<DS18B20>())
     {
-        Console.WriteLine($"DS2482-100, DS18B20 result {device.GetTemperature()}");
+        Console.WriteLine($"DS2482-100, DS18B20 result {await device.GetTemperatureAsync()}");
 
         // Insert code to log result in some way
     }

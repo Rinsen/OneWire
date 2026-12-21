@@ -18,14 +18,14 @@ A powerful library for a simple and easy to use API when communicating with One 
         {
             foreach (var device in ds2482_800.GetDevices<DS18S20>())
             {
-                var result = device.GetTemperature();
+                var result = await device.GetTemperatureAsync();
                 Console.WriteLine($"DS2482-800, DS18S20 result {result}");
                 // Insert code to log result in some way
             }
 
             foreach (var device in ds2482_800.GetDevices<DS18B20>())
             {
-                var result = device.GetTemperature();
+                var result = await device.GetTemperatureAsync();
                 Console.WriteLine($"DS2482-800, DS18B20 result {result}");
 
                 // Insert code to log result in some way
@@ -33,7 +33,7 @@ A powerful library for a simple and easy to use API when communicating with One 
 
             foreach (var device in ds2482_100.GetDevices<DS18S20>())
             {
-                var result = device.GetTemperature();
+                var result = await device.GetTemperatureAsync();
                 Console.WriteLine($"DS2482-100, DS18S20 result {result}");
 
                 // Insert code to log result in some way
@@ -41,7 +41,7 @@ A powerful library for a simple and easy to use API when communicating with One 
 
             foreach (var device in ds2482_100.GetDevices<DS18B20>())
             {
-                var result = device.GetTemperature();
+                var result = await device.GetTemperatureAsync();
                 Console.WriteLine($"DS2482-100, DS18B20 result {result}");
 
                 // Insert code to log result in some way
@@ -80,19 +80,17 @@ Built in One Wire Device Support
 
 ## Extend with your own device
 
-    oneWireDeviceHandler.AddDeviceType<MyDeviceType>(OneWireFamilyCode);
+    ds2482.AddDeviceType<MyDeviceType>(0x01);
 
-Add the type and it´s one wire family code to the device handler, if there is no matching family code when new devices is discovered the will be created as a UnknownOneWireDevice.
+Add the type and its one wire family code to the DS2482 device, if there is no matching family code when new devices are discovered they will be created as an UndefinedOneWireDevice.
 
 The provided type also has to implement the IOneWireDevice interface.
 
     public interface IOneWireDevice
     {
-        DS2482Channel DS2482Channel { get; }
-
         byte[] OneWireAddress { get; }
 
-        void Initialize(DS2482Channel ds2482, byte[] oneWireAddress);
+        void Initialize(OneWireMaster oneWireMaster, byte[] oneWireAddress);
     }
 
 For more information on how this works check the DS18B20 implementation.

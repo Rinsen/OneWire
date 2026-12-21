@@ -2,11 +2,41 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Rinsen.IoT.OneWire.Abstractions
 {
     public abstract class OneWireMaster : IEnumerable<byte[]>, IDisposable
     {
+        // Serializes access to the 1-Wire bus. A single 1-Wire transaction (for example a
+        // temperature read) is made up of several bus operations, so concurrent callers must
+        // not interleave them. The gate is held for a whole transaction, not per operation.
+        private readonly SemaphoreSlim _gate = new SemaphoreSlim(1, 1);
+
+        /// <summary>
+        /// Acquire the bus gate, blocking the calling thread until it is available.
+        /// </summary>
+        public void Acquire()
+        {
+            _gate.Wait();
+        }
+
+        /// <summary>
+        /// Acquire the bus gate without blocking the calling thread.
+        /// </summary>
+        public Task AcquireAsync()
+        {
+            return _gate.WaitAsync();
+        }
+
+        /// <summary>
+        /// Release the bus gate.
+        /// </summary>
+        public void Release()
+        {
+            _gate.Release();
+        }
 
         /// <summary>
         /// Reset the 1-Wire bus and return the presence of any device
@@ -46,7 +76,10 @@ namespace Rinsen.IoT.OneWire.Abstractions
 
         protected virtual void Dispose(bool disposing)
         {
-            // Nothing to do in base class.
+            if (disposing)
+            {
+                _gate.Dispose();
+            }
         }
 
         public abstract IEnumerator<byte[]> GetEnumerator();

@@ -43,29 +43,6 @@ namespace Rinsen.IoT.OneWire
                 oneWireDevices.Add(AddOneWireDevice(oneWireDeviceTypes, deviceAddress));
             }
 
-            //if (deviceDetected)
-            //{
-            //    var result = true;
-            //    do
-            //    {
-            //        if (first)
-            //        {
-            //            first = false;
-            //            result = OneWireFirst();
-            //        }
-            //        else
-            //        {
-            //            result = OnoWireNext();
-            //        }
-
-            //        if (result)
-            //        {
-                        
-            //        }
-
-            //    } while (result);
-            //}
-
             return oneWireDevices;
         }
 
@@ -228,20 +205,6 @@ namespace Rinsen.IoT.OneWire
             }
 
             return statusBuffer[0];
-        }
-
-        void WaitForOneWireReady()
-        {
-            var status = new byte[1];
-            var stopWatch = new Stopwatch();
-            do
-            {
-                if (stopWatch.ElapsedMilliseconds > 5000)
-                {
-                    throw new InvalidOperationException("One Wire bus busy for too long");
-                }
-                _ds2482Device.I2cDevice.WriteRead(new byte[] { FunctionCommand.SET_READ_POINTER, RegisterSelection.STATUS }, status);
-            } while (status[0].GetBit(StatusBit.OneWireBusy));
         }
 
         /// <summary>
