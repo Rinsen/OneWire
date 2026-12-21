@@ -7,6 +7,11 @@ namespace Rinsen.IoT.OneWire
     {
         public DS2482_100 CreateDS2482_100(bool ad0, bool ad1)
         {
+            return CreateDS2482_100(1, CalculateDS2482_100Address(ad0, ad1));
+        }
+
+        internal static byte CalculateDS2482_100Address(bool ad0, bool ad1)
+        {
             byte address = 0x18;
             if (ad0)
             {
@@ -17,7 +22,7 @@ namespace Rinsen.IoT.OneWire
                 address |= 1 << 1;
             }
 
-            return CreateDS2482_100(1, address);
+            return address;
         }
 
         public DS2482_100 CreateDS2482_100(int busId, int address)
@@ -50,6 +55,11 @@ namespace Rinsen.IoT.OneWire
 
         public DS2482_800 CreateDS2482_800(bool ad0, bool ad1, bool ad2)
         {
+            return CreateDS2482_800(1, CalculateDS2482_800Address(ad0, ad1, ad2));
+        }
+
+        internal static byte CalculateDS2482_800Address(bool ad0, bool ad1, bool ad2)
+        {
             byte address = 0x18;
             if (ad0)
             {
@@ -59,12 +69,12 @@ namespace Rinsen.IoT.OneWire
             {
                 address |= 1 << 1;
             }
-            if (ad1)
+            if (ad2)
             {
                 address |= 1 << 2;
             }
 
-            return CreateDS2482_800(1, address);
+            return address;
         }
 
         public DS2482_800 CreateDS2482_800(int busId, int address)

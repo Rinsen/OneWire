@@ -12,6 +12,12 @@ namespace Rinsen.IoT.OneWire
 
         public string OneWireAddressString { get { return BitConverter.ToString(OneWireAddress); } }
 
+        /// <summary>
+        /// How long to wait for the temperature conversion to complete. A 12-bit conversion
+        /// takes up to 750ms, so the default is 1 second.
+        /// </summary>
+        internal TimeSpan ConversionDelay { get; set; } = TimeSpan.FromSeconds(1);
+
         public void Initialize(OneWireMaster oneWireMaster, byte[] oneWireAddress)
         {
             _oneWireMaster = oneWireMaster;
@@ -20,7 +26,12 @@ namespace Rinsen.IoT.OneWire
 
         public double GetTemperature()
         {
-            byte[] scratchpad = GetTemperatureScratchpad();
+            return GetTemperatureAsync().GetAwaiter().GetResult();
+        }
+
+        public async Task<double> GetTemperatureAsync()
+        {
+            byte[] scratchpad = await GetTemperatureScratchpadAsync().ConfigureAwait(false);
 
             return GetTemp_Read(scratchpad[Scratchpad.TemperatureMSB], scratchpad[Scratchpad.TemperatureLSB]);
         }
@@ -95,22 +106,32 @@ namespace Rinsen.IoT.OneWire
             return temp_read;
         }
 
-        protected byte[] GetTemperatureScratchpad()
+        protected async Task<byte[]> GetTemperatureScratchpadAsync()
         {
-            ResetOneWireAndMatchDeviceRomAddress();
-            StartTemperatureConversion();
+            // Hold the bus gate for the whole transaction so concurrent reads do not
+            // interleave their reset/match/convert/read operations.
+            await _oneWireMaster.AcquireAsync().ConfigureAwait(false);
 
-            ResetOneWireAndMatchDeviceRomAddress();
+            try
+            {
+                ResetOneWireAndMatchDeviceRomAddress();
+                await StartTemperatureConversionAsync().ConfigureAwait(false);
 
-            var scratchpad = ReadScratchpad();
-            return scratchpad;
+                ResetOneWireAndMatchDeviceRomAddress();
+
+                return ReadScratchpad();
+            }
+            finally
+            {
+                _oneWireMaster.Release();
+            }
         }
 
-        void StartTemperatureConversion()
+        Task StartTemperatureConversionAsync()
         {
             _oneWireMaster.WriteByte(FunctionCommand.CONVERT_T);
 
-            Task.Delay(TimeSpan.FromSeconds(1)).Wait();
+            return Task.Delay(ConversionDelay);
         }
 
         byte[] ReadScratchpad()
@@ -124,7 +145,25 @@ namespace Rinsen.IoT.OneWire
                 scratchpadData[i] = _oneWireMaster.ReadByte();
             }
 
+            ValidateScratchpadCrc(scratchpadData);
+
             return scratchpadData;
+        }
+
+        static void ValidateScratchpadCrc(byte[] scratchpad)
+        {
+            // The scratchpad CRC is the Maxim/Dallas CRC8 of the preceding bytes; running
+            // the CRC over all nine bytes yields zero when the data is intact.
+            var crc = (byte)0;
+            for (int i = 0; i < scratchpad.Length; i++)
+            {
+                crc = DS2482Channel.CalculateGlobalCrc8(scratchpad[i], crc);
+            }
+
+            if (crc != 0)
+            {
+                throw new InvalidOperationException("One Wire scratchpad CRC check failed, the read data is corrupted.");
+            }
         }
 
         void ResetOneWireAndMatchDeviceRomAddress()

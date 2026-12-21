@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up .NET 11
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Restore
+        run: dotnet restore OneWire.slnx
+
+      - name: Build
+        run: dotnet build OneWire.slnx --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test OneWire.slnx --configuration Release --no-build --logger "trx;LogFileName=test.results.trx"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: tests/Rinsen.IoT.OneWire.Tests/TestResults/
+          if-no-files-found: ignore
