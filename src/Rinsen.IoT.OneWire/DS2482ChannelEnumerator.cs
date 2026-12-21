@@ -37,7 +37,7 @@ namespace Rinsen.IoT.OneWire
 
             if (OneWireSearch())
             {
-                Array.Copy(_deviceAddress, Current, _deviceAddress.Length);
+                Current = (byte[])_deviceAddress.Clone();
 
                 return true;
             }

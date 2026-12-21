@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Rinsen.IoT.OneWire
@@ -209,15 +210,22 @@ namespace Rinsen.IoT.OneWire
                 throw new InvalidOperationException("Read status failed");
             }
 
-            var stopWatch = new Stopwatch();
-            do
+            // Wait for the 1-Wire busy bit to clear. A 1-Wire operation (for example a
+            // temperature conversion) can keep the bus busy for up to ~750ms, so use a
+            // generous timeout. Poll with a short sleep instead of a tight spin so the
+            // thread does not burn CPU while waiting.
+            var timeout = TimeSpan.FromMilliseconds(1000);
+            var stopWatch = Stopwatch.StartNew();
+            while (statusBuffer[0].GetBit(StatusBit.OneWireBusy))
             {
-                if (stopWatch.ElapsedMilliseconds > 1)
+                if (stopWatch.Elapsed > timeout)
                 {
                     throw new InvalidOperationException("One Wire bus busy for too long");
                 }
+
+                Thread.Sleep(1);
                 _ds2482Device.I2cDevice.Read(statusBuffer);
-            } while (statusBuffer[0].GetBit(StatusBit.OneWireBusy));
+            }
 
             return statusBuffer[0];
         }

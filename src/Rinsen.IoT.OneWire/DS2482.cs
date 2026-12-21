@@ -76,7 +76,7 @@ namespace Rinsen.IoT.OneWire
         {
             if (disposing)
             {
-                if (I2cDevice != null && !_disposeI2cDevice)
+                if (I2cDevice != null && _disposeI2cDevice)
                     I2cDevice.Dispose();
             }
         }

@@ -8,7 +8,7 @@
             byte[] scratchpad = GetTemperatureScratchpad();
             var temp_read = GetTemp_Read(scratchpad[Scratchpad.TemperatureMSB], scratchpad[Scratchpad.TemperatureLSB]);
 
-            return temp_read - 0.25 + ((scratchpad[Scratchpad.CountPerC] - scratchpad[Scratchpad.CountRemain]) / scratchpad[Scratchpad.CountPerC]);
+            return temp_read - 0.25 + (((double)scratchpad[Scratchpad.CountPerC] - scratchpad[Scratchpad.CountRemain]) / scratchpad[Scratchpad.CountPerC]);
         }
 
         internal override double GetTemp_Read(byte msb, byte lsb)
