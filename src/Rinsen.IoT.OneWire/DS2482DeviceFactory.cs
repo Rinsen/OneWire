@@ -18,17 +18,7 @@ namespace Rinsen.IoT.OneWire
         /// <returns></returns>
         public DS2482_100 CreateDS2482_100(int busId, bool ad0, bool ad1)
         {
-            byte address = 0x18;
-            if (ad0)
-            {
-                address |= 1 << 0;
-            }
-            if (ad1)
-            {
-                address |= 1 << 1;
-            }
-
-            return CreateDS2482_100(busId, address);
+            return CreateDS2482_100(busId, CalculateDS2482_100Address(ad0, ad1));
         }
 
         public DS2482_100 CreateDS2482_100(bool ad0, bool ad1)
